@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexDiag Report — Full-Stack Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --white:#ffffff;--off:#f7f7f6;--off2:#f0f0ef;
+    --ink:#0d0d0c;--mid:#6b6b68;--rule:#e2e2df;--rule2:#d4d4d0;
+    --blue:#1a6bfa;--orange:#d97706;--green:#059669;--red:#dc2626;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--white);color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:60px}
+  .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+    background-size:64px 64px;opacity:.6}
+  nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 32px;border-bottom:1px solid var(--rule);background:rgba(255,255,255,.95);backdrop-filter:blur(8px)}
+  .logo{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:18px;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--blue)}
+  .apibase{font-family:'DM Mono',monospace;font-size:10px;color:var(--mid)}
+  main{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:32px}
+  .card{background:var(--white);border:1px solid var(--rule);border-radius:14px;padding:24px;margin-bottom:24px;
+    box-shadow:0 4px 20px rgba(0,0,0,.03)}
+  .ct{font-family:'DM Mono',monospace;font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;
+    display:flex;align-items:center;gap:8px}
+  .ct::after{content:'';flex:1;height:1px;background:var(--rule)}
+  h2{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:26px;margin-bottom:6px;text-transform:uppercase}
+  .uzone{border:1.5px dashed var(--rule2);border-radius:12px;padding:36px;text-align:center;cursor:pointer;
+    transition:all .2s;background:var(--off)}
+  .uzone:hover,.uzone.drag{border-color:var(--blue);background:#eef3ff}
+  .uzone input[type=file]{display:none}
+  .uzone .icon{font-size:32px;margin-bottom:10px}
+  .uzone .t{font-weight:600;font-size:15px;margin-bottom:4px}
+  .uzone .s{font-size:12px;color:var(--mid)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+  .stat{background:var(--off);border:1px solid var(--rule);border-radius:10px;padding:16px;text-align:center}
+  .stat .l{font-family:'DM Mono',monospace;font-size:10px;color:var(--mid);text-transform:uppercase;letter-spacing:.05em}
+  .stat .v{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:30px;margin-top:4px}
+  .v-blue{color:var(--blue)}.v-orange{color:var(--orange)}.v-green{color:var(--green)}.v-red{color:var(--red)}
+  .chartwrap{height:260px;margin-bottom:20px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;color:var(--mid);text-align:left;
+    padding:8px 6px;border-bottom:1px solid var(--rule2);letter-spacing:.04em;cursor:pointer}
+  td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
+  tr:hover td{background:var(--off)}
+  .sp{padding:2px 8px;border-radius:999px;font-weight:700;font-size:9px;text-transform:uppercase;
+    font-family:'DM Mono',monospace;display:inline-block}
+  .spass{background:#e8f7ef;color:var(--green)}
+  .swarn{background:#fff4e8;color:var(--orange)}
+  .sfail{background:#fdecec;color:var(--red)}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tab{padding:6px 16px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--rule2);
+    background:var(--white)}
+  .tab.active{background:var(--ink);color:var(--white);border-color:var(--ink)}
+  input.search{padding:8px 14px;border:1px solid var(--rule2);border-radius:999px;font-size:12px;width:240px;margin-bottom:14px}
+  .empty{padding:40px;text-align:center;color:var(--mid);font-size:13px}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:var(--white);padding:12px 20px;
+    border-radius:10px;font-size:13px;z-index:200;display:none;max-width:400px}
+  .toast.err{background:var(--red)}
+  .toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<nav>
+  <a class="logo" href="index.html">Nex<span>Diag</span> Report</a>
+  <div class="apibase">API: <span id="apiBaseDisplay"></span></div>
+</nav>
+
+<main>
+  <div class="card">
+    <div class="ct">Upload</div>
+    <h2>Drop a CANoe Write Window Log</h2>
+    <div class="uzone" id="dzLog" style="margin-top:16px">
+      <input type="file" id="fileLog" accept=".txt,.log">
+      <div class="icon">📄</div>
+      <div class="t">Drop your CAPL-tagged log here</div>
+      <div class="s">or click to browse · .txt</div>
+    </div>
+  </div>
+
+  <div id="reportBody" style="display:none">
+    <div class="card">
+      <div class="ct" id="fileNameLabel"></div>
+      <div class="stats" id="kpiStats"></div>
+      <div class="chartwrap"><canvas id="donutChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" data-tab="all" onclick="switchTab('all')">All Tests</div>
+        <div class="tab" data-tab="fail" onclick="switchTab('fail')">Failures</div>
+      </div>
+      <input class="search" id="searchBox" placeholder="Search description, DID, status…" oninput="renderTable()">
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th onclick="sortBy('index')">#</th>
+            <th onclick="sortBy('category')">Category</th>
+            <th onclick="sortBy('name')">Description</th>
+            <th onclick="sortBy('status')">Status</th>
+            <th>Request</th><th>Expected</th><th>Response</th>
+          </tr></thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+        <div class="empty" id="tableEmpty" style="display:none">No results match your filter.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = 'http://localhost:8080';
+document.getElementById('apiBaseDisplay').textContent = API_BASE;
+
+let currentReport = null;
+let activeTab = 'all';
+let sortField = 'index';
+let sortAsc = true;
+let donutChartInstance = null;
+
+function toast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+const zone = document.getElementById('dzLog');
+const input = document.getElementById('fileLog');
+zone.addEventListener('click', () => input.click());
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  if (e.dataTransfer.files[0]) uploadLog(e.dataTransfer.files[0]);
+});
+input.addEventListener('change', e => { if (e.target.files[0]) uploadLog(e.target.files[0]); });
+
+async function uploadLog(file){
+  const fd = new FormData();
+  fd.append('file', file);
+  toast('Parsing ' + file.name + ' …');
+  try {
+    const resp = await fetch(API_BASE + '/api/reports/parse', { method: 'POST', body: fd });
+    const data = await resp.json();
+    if (!resp.ok) { toast(data.error || 'Parse failed', true); return; }
+    currentReport = data;
+    renderReport();
+    toast('Parsed ' + data.total + ' tests — ' + data.passRate + '% pass rate');
+  } catch (err) {
+    toast('Network error — is the API gateway running at ' + API_BASE + '? (' + err.message + ')', true);
+  }
+}
+
+function renderReport(){
+  document.getElementById('reportBody').style.display = 'block';
+  document.getElementById('fileNameLabel').textContent = currentReport.sourceFileName;
+
+  document.getElementById('kpiStats').innerHTML = `
+    <div class="stat"><div class="l">Total</div><div class="v v-blue">${currentReport.total}</div></div>
+    <div class="stat"><div class="l">Passed</div><div class="v v-green">${currentReport.passed}</div></div>
+    <div class="stat"><div class="l">Warning</div><div class="v v-orange">${currentReport.warning}</div></div>
+    <div class="stat"><div class="l">Failed</div><div class="v v-red">${currentReport.failed}</div></div>
+    <div class="stat"><div class="l">Pass Rate</div><div class="v v-blue">${currentReport.passRate}%</div></div>
+  `;
+
+  if (typeof Chart !== 'undefined') {
+    if (donutChartInstance) donutChartInstance.destroy();
+    donutChartInstance = new Chart(document.getElementById('donutChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Passed', 'Warning', 'Failed'],
+        datasets: [{
+          data: [currentReport.passed, currentReport.warning, currentReport.failed],
+          backgroundColor: ['#059669', '#d97706', '#dc2626'],
+          borderWidth: 0,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '68%',
+        plugins: { legend: { position: 'bottom' } },
+      },
+    });
+  }
+
+  renderTable();
+}
+
+function switchTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  renderTable();
+}
+
+function sortBy(field){
+  if (sortField === field) sortAsc = !sortAsc; else { sortField = field; sortAsc = true; }
+  renderTable();
+}
+
+function renderTable(){
+  if (!currentReport) return;
+  const q = document.getElementById('searchBox').value.toLowerCase();
+
+  let rows = currentReport.results.filter(r => {
+    if (activeTab === 'fail' && r.status !== 'FAILED' && r.status !== 'WARNING') return false;
+    if (!q) return true;
+    return (r.name || '').toLowerCase().includes(q)
+        || (r.category || '').toLowerCase().includes(q)
+        || (r.status || '').toLowerCase().includes(q)
+        || (r.request || '').toLowerCase().includes(q);
+  });
+
+  rows.sort((a, b) => {
+    const av = a[sortField], bv = b[sortField];
+    if (av < bv) return sortAsc ? -1 : 1;
+    if (av > bv) return sortAsc ? 1 : -1;
+    return 0;
+  });
+
+  const tbody = document.getElementById('resultsBody');
+  const empty = document.getElementById('tableEmpty');
+  if (!rows.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.index}</td>
+      <td>${escapeHtml(r.category)}</td>
+      <td>${escapeHtml(r.name)}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:10px">${escapeHtml(r.request || '')}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:10px">${escapeHtml(r.expected || '')}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:10px">${escapeHtml(r.response || '')}</td>
+    </tr>
+  `).join('');
+}
+
+function statusBadge(status){
+  if (status === 'PASSED') return '<span class="sp spass">PASSED</span>';
+  if (status === 'WARNING') return '<span class="sp swarn">WARNING</span>';
+  if (status === 'FAILED') return '<span class="sp sfail">FAILED</span>';
+  return '<span class="sp">' + escapeHtml(status || 'UNKNOWN') + '</span>';
+}
+
+function escapeHtml(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

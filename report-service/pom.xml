@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.nexdiag</groupId>
+        <artifactId>nexdiag-microservices</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>report-service</artifactId>
+    <packaging>jar</packaging>
+    <name>Report Service</name>
+    <description>
+        Parses a CANoe Write Window log (CAPL-tagged trace) into structured
+        test results and a pass/fail summary — the same parsing logic
+        originally implemented as client-side JavaScript, now running
+        server-side so results can be persisted, queried, and shared across
+        a team instead of living only in one person's browser tab.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>report-service</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexDiag Generator — Full-Stack Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#ffffff;--off:#f7f7f6;--off2:#f0f0ef;
+    --ink:#0d0d0c;--mid:#6b6b68;--rule:#e2e2df;--rule2:#d4d4d0;
+    --blue:#1a6bfa;--orange:#d97706;--green:#059669;--red:#dc2626;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--white);color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:60px}
+  .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+    background-size:64px 64px;opacity:.6}
+  nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 32px;border-bottom:1px solid var(--rule);background:rgba(255,255,255,.95);backdrop-filter:blur(8px)}
+  .logo{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:18px;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--blue)}
+  .apibase{font-family:'DM Mono',monospace;font-size:10px;color:var(--mid)}
+  main{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:32px}
+  .card{background:var(--white);border:1px solid var(--rule);border-radius:14px;padding:24px;margin-bottom:24px;
+    box-shadow:0 4px 20px rgba(0,0,0,.03)}
+  .ct{font-family:'DM Mono',monospace;font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;
+    display:flex;align-items:center;gap:8px}
+  .ct::after{content:'';flex:1;height:1px;background:var(--rule)}
+  h2{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:26px;margin-bottom:6px;text-transform:uppercase}
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  label{display:block;font-family:'DM Mono',monospace;font-size:10px;color:var(--mid);text-transform:uppercase;
+    letter-spacing:.04em;margin-bottom:6px}
+  input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--rule2);border-radius:8px;
+    font-family:'Inter',sans-serif;font-size:13px;color:var(--ink);background:var(--off)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+  .uzones{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .uzone{border:1.5px dashed var(--rule2);border-radius:12px;padding:28px;text-align:center;cursor:pointer;
+    transition:all .2s;background:var(--off)}
+  .uzone:hover,.uzone.drag{border-color:var(--blue);background:#eef3ff}
+  .uzone input[type=file]{display:none}
+  .uzone .icon{font-size:28px;margin-bottom:8px}
+  .uzone .t{font-weight:600;font-size:14px;margin-bottom:4px}
+  .uzone .s{font-size:11px;color:var(--mid)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;color:var(--mid);text-align:left;
+    padding:8px 6px;border-bottom:1px solid var(--rule2);letter-spacing:.04em}
+  td{padding:5px 6px;border-bottom:1px solid var(--rule)}
+  td input,td select{padding:5px 7px;font-size:11px;background:var(--white)}
+  .row-actions{display:flex;gap:8px;margin-top:14px}
+  .btn{padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;border:none;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;transition:opacity .15s}
+  .btn:hover{opacity:.85}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn-primary{background:var(--ink);color:var(--white)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--rule2)}
+  .btn-blue{background:var(--blue);color:var(--white)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+  .stat{background:var(--off);border:1px solid var(--rule);border-radius:10px;padding:14px}
+  .stat .l{font-family:'DM Mono',monospace;font-size:9px;color:var(--mid);text-transform:uppercase;letter-spacing:.05em}
+  .stat .v{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:26px;margin-top:2px}
+  .v-blue{color:var(--blue)}.v-orange{color:var(--orange)}.v-green{color:var(--green)}
+  pre{background:#0d0d0c;color:#e4efff;border-radius:10px;padding:16px;font-family:'DM Mono',monospace;
+    font-size:11px;line-height:1.6;max-height:400px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:var(--white);padding:12px 20px;
+    border-radius:10px;font-size:13px;z-index:200;display:none;max-width:400px}
+  .toast.err{background:var(--red)}
+  .toast.show{display:block}
+  .warn-box{background:#fff4e8;border:1px solid #f5c98a;border-radius:8px;padding:10px 14px;font-size:12px;
+    color:#92400e;margin-top:10px}
+  .empty{padding:24px;text-align:center;color:var(--mid);font-size:13px}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<nav>
+  <a class="logo" href="index.html">Nex<span>Diag</span> Generator</a>
+  <div class="apibase">API: <span id="apiBaseDisplay"></span></div>
+</nav>
+
+<main>
+  <div class="card">
+    <div class="ct">Project Config</div>
+    <h2>1 — Project & Sessions</h2>
+    <div class="fgrid">
+      <div><label>Project Name</label><input id="cfgName" value="Hero_ACJB"></div>
+      <div><label>CAN Channel</label><input id="cfgChannel" value="CAN1"></div>
+      <div></div>
+      <div><label>Tx ID</label><input id="cfgTx" value="0x632"></div>
+      <div><label>Rx ID</label><input id="cfgRx" value="0x642"></div>
+      <div></div>
+      <div><label>Default Session</label><input id="cfgDefault" value="0x01"></div>
+      <div><label>Programming Session</label><input id="cfgProg" value="0x02"></div>
+      <div><label>Extended Session</label><input id="cfgExt" value="0x03"></div>
+    </div>
+    <div style="margin-top:14px">
+      <label>Security Formula</label>
+      <input id="cfgFormula" value="(seed + 0x17061981) ^ (seed + 0x30101978)">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">Step 2</div>
+    <h2>Upload SRD Excel or CANdela (.cdd)</h2>
+    <div class="uzones" style="margin-top:16px">
+      <div class="uzone" id="dzExcel">
+        <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv">
+        <div class="icon">📊</div>
+        <div class="t">Drop SRD Excel here</div>
+        <div class="s">or click to browse · .xlsx · .xls · .csv</div>
+      </div>
+      <div class="uzone" id="dzCdd">
+        <input type="file" id="fileCdd" accept=".cdd,.xml">
+        <div class="icon">🧬</div>
+        <div class="t">Drop CANdela .cdd here</div>
+        <div class="s">or click to browse · self-describing, no mapping needed</div>
+      </div>
+    </div>
+    <div id="parseWarnings"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">DID Table</div>
+    <h2>3 — Review & Edit DIDs</h2>
+    <div style="overflow-x:auto;margin-top:14px">
+      <table id="didTable">
+        <thead><tr>
+          <th>DID</th><th>Name</th><th>Len</th><th>Read Sess</th><th>Write Sess</th>
+          <th>Security</th><th>Service</th><th></th>
+        </tr></thead>
+        <tbody id="didTbody"></tbody>
+      </table>
+      <div class="empty" id="didEmpty">No DIDs yet — upload a file above or add a row manually.</div>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" onclick="addEmptyRow()">+ Add Row</button>
+      <button class="btn btn-ghost" onclick="clearAllDids()">🗑 Clear All</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">Step 4</div>
+    <h2>Generate CAPL Test Suite</h2>
+    <button class="btn btn-blue" style="margin-top:14px" onclick="generate()" id="genBtn">⚡ Generate →</button>
+
+    <div id="genResults" style="margin-top:20px;display:none">
+      <div class="stats" id="genStats"></div>
+      <div class="ct">Test-Case Breakdown</div>
+      <table style="margin-bottom:16px"><tbody id="breakdownBody"></tbody></table>
+      <div class="ct">Generated CAPL</div>
+      <pre id="caplOutput"></pre>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="downloadCapl()">⬇ Download .can</button>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = 'http://localhost:8080';
+document.getElementById('apiBaseDisplay').textContent = API_BASE;
+
+let dids = [];
+let lastCaplSource = '';
+let lastProjectName = 'nexdiag';
+
+function toast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// ---- Upload wiring ----
+function wireDropZone(zoneId, inputId, handler){
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  zone.addEventListener('click', () => input.click());
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('drag');
+    if (e.dataTransfer.files[0]) handler(e.dataTransfer.files[0]);
+  });
+  input.addEventListener('change', e => { if (e.target.files[0]) handler(e.target.files[0]); });
+}
+
+wireDropZone('dzExcel', 'fileExcel', file => uploadFile(file, '/api/dids/parse-excel'));
+wireDropZone('dzCdd', 'fileCdd', file => uploadFile(file, '/api/dids/parse-cdd'));
+
+async function uploadFile(file, endpoint){
+  const fd = new FormData();
+  fd.append('file', file);
+  toast('Uploading ' + file.name + ' …');
+  try {
+    const resp = await fetch(API_BASE + endpoint, { method: 'POST', body: fd });
+    const data = await resp.json();
+    if (!resp.ok) { toast(data.error || 'Parse failed', true); return; }
+
+    if (dids.length > 0) {
+      if (!confirm('This will REPLACE the ' + dids.length + ' DID(s) already in the table with the '
+          + data.dids.length + ' found in this file. Cancel to keep both (rows will be appended instead).')) {
+        dids = dids.concat(data.dids);
+      } else {
+        dids = data.dids;
+      }
+    } else {
+      dids = data.dids;
+    }
+
+    renderDidTable();
+    const warnBox = document.getElementById('parseWarnings');
+    warnBox.innerHTML = (data.warnings || []).map(w => '<div class="warn-box">⚠ ' + escapeHtml(w) + '</div>').join('');
+    toast('Parsed ' + data.totalDidsFound + ' DIDs (' + data.didsWithResolvedLength + ' with resolved length)');
+  } catch (err) {
+    toast('Network error — is the API gateway running at ' + API_BASE + '? (' + err.message + ')', true);
+  }
+}
+
+// ---- DID table rendering ----
+function renderDidTable(){
+  const tbody = document.getElementById('didTbody');
+  const empty = document.getElementById('didEmpty');
+  if (!dids.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = dids.map((d, i) => `
+    <tr>
+      <td><input value="${escapeAttr(d.did || '')}" onchange="dids[${i}].did=this.value"></td>
+      <td><input value="${escapeAttr(d.name || '')}" onchange="dids[${i}].name=this.value" style="width:160px"></td>
+      <td><input value="${d.dataLength || 0}" type="number" onchange="dids[${i}].dataLength=parseInt(this.value)||0" style="width:60px"></td>
+      <td><input value="${(d.readSessions || []).join(',')}" onchange="dids[${i}].readSessions=this.value.split(',').map(s=>s.trim()).filter(Boolean)" style="width:100px"></td>
+      <td><input value="${(d.writeSessions || []).join(',')}" onchange="dids[${i}].writeSessions=this.value.split(',').map(s=>s.trim()).filter(Boolean)" style="width:100px"></td>
+      <td>
+        <select onchange="dids[${i}].securityLevel=this.value">
+          <option value="" ${!d.securityLevel ? 'selected' : ''}>none</option>
+          <option value="level1" ${d.securityLevel==='level1' ? 'selected' : ''}>level1</option>
+          <option value="level_eol" ${d.securityLevel==='level_eol' ? 'selected' : ''}>level_eol</option>
+        </select>
+      </td>
+      <td>
+        <select onchange="dids[${i}].serviceType=this.value">
+          <option value="22" ${d.serviceType==='22' ? 'selected' : ''}>22 (read-only)</option>
+          <option value="22_2E" ${d.serviceType==='22_2E' ? 'selected' : ''}>22/2E</option>
+          <option value="2F" ${d.serviceType==='2F' ? 'selected' : ''}>2F (IO)</option>
+          <option value="31" ${d.serviceType==='31' ? 'selected' : ''}>31 (Routine)</option>
+        </select>
+      </td>
+      <td><button class="btn btn-ghost" style="padding:4px 10px" onclick="removeDid(${i})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function removeDid(i){ dids.splice(i, 1); renderDidTable(); }
+function addEmptyRow(){
+  dids.push({ did:'0x0000', name:'NEW_DID', dataLength:1, readSessions:['0x01'], writeSessions:[], securityLevel:'', serviceType:'22' });
+  renderDidTable();
+}
+function clearAllDids(){
+  if (!dids.length) return;
+  if (!confirm('Delete all ' + dids.length + ' DID(s)? This cannot be undone.')) return;
+  dids = [];
+  renderDidTable();
+}
+
+// ---- Generate ----
+async function generate(){
+  if (!dids.length) { toast('Add at least one DID first', true); return; }
+  const config = {
+    projectName: document.getElementById('cfgName').value,
+    canChannel: document.getElementById('cfgChannel').value,
+    txId: document.getElementById('cfgTx').value,
+    rxId: document.getElementById('cfgRx').value,
+    sessDefault: document.getElementById('cfgDefault').value,
+    sessProgramming: document.getElementById('cfgProg').value,
+    sessExtended: document.getElementById('cfgExt').value,
+    securityFormula: document.getElementById('cfgFormula').value,
+  };
+  lastProjectName = config.projectName || 'nexdiag';
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true; btn.textContent = 'Generating…';
+  try {
+    const resp = await fetch(API_BASE + '/api/capl/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ config, dids }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) { toast(data.error || 'Generation failed', true); return; }
+
+    lastCaplSource = data.caplSource;
+    document.getElementById('genResults').style.display = 'block';
+    document.getElementById('genStats').innerHTML = `
+      <div class="stat"><div class="l">Total TCs</div><div class="v v-blue">${data.totalTestCases}</div></div>
+    ` + Object.entries(data.breakdown).map(([type, count]) => `
+      <div class="stat"><div class="l">${escapeHtml(type)}</div><div class="v v-orange">${count}</div></div>
+    `).join('');
+
+    document.getElementById('breakdownBody').innerHTML = Object.entries(data.breakdown).map(([type, count]) => `
+      <tr><td style="font-family:'DM Mono',monospace;color:var(--mid)">${escapeHtml(type)}</td><td style="text-align:right;font-weight:600">${count}</td></tr>
+    `).join('');
+
+    document.getElementById('caplOutput').textContent = data.caplSource;
+    toast('Generated ' + data.totalTestCases + ' test cases');
+    document.getElementById('genResults').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    toast('Network error — is the API gateway running at ' + API_BASE + '? (' + err.message + ')', true);
+  } finally {
+    btn.disabled = false; btn.textContent = '⚡ Generate →';
+  }
+}
+
+function downloadCapl(){
+  if (!lastCaplSource) return;
+  const blob = new Blob([lastCaplSource], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = lastProjectName.replace(/[^a-z0-9_-]/gi, '_') + '.can';
+  a.click();
+}
+
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;'); }
+
+renderDidTable();
+</script>
+</body>
+</html>

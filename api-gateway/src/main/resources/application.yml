@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # In Docker Compose, service names resolve via the internal Docker
+      # network DNS (e.g. "did-parser-service" resolves to that
+      # container's IP) — no hardcoded IPs needed. Running everything
+      # locally without Docker, change these hosts to localhost and the
+      # matching port instead.
+      routes:
+        - id: did-parser-service
+          uri: http://did-parser-service:8081
+          predicates:
+            - Path=/api/dids/**
+
+        - id: capl-generator-service
+          uri: http://capl-generator-service:8082
+          predicates:
+            - Path=/api/capl/**
+
+        - id: report-service
+          uri: http://report-service:8083
+          predicates:
+            - Path=/api/reports/**
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

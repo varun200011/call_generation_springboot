@@ -1,0 +1,5 @@
+com/nexdiag/report/ReportServiceApplication.class
+com/nexdiag/report/service/CanoeLogParserService.class
+com/nexdiag/report/model/ReportSummary.class
+com/nexdiag/report/model/TestResult.class
+com/nexdiag/report/controller/ReportController.class

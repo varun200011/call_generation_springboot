@@ -1,0 +1,54 @@
+version: "3.8"
+
+services:
+  did-parser-service:
+    build: ./did-parser-service
+    container_name: nexdiag-did-parser
+    ports:
+      - "8081:8081"
+    networks:
+      - nexdiag-net
+
+  capl-generator-service:
+    build: ./capl-generator-service
+    container_name: nexdiag-capl-generator
+    ports:
+      - "8082:8082"
+    networks:
+      - nexdiag-net
+
+  report-service:
+    build: ./report-service
+    container_name: nexdiag-report
+    ports:
+      - "8083:8083"
+    networks:
+      - nexdiag-net
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: nexdiag-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - did-parser-service
+      - capl-generator-service
+      - report-service
+    networks:
+      - nexdiag-net
+
+  frontend:
+    image: nginx:alpine
+    container_name: nexdiag-frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - api-gateway
+    networks:
+      - nexdiag-net
+
+networks:
+  nexdiag-net:
+    driver: bridge

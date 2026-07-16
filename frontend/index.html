@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexDiag — CAPL UDS Test Generator & Report Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#ffffff;--off:#f7f7f6;--off2:#f0f0ef;
+    --ink:#0d0d0c;--mid:#6b6b68;--rule:#e2e2df;--rule2:#d4d4d0;
+    --blue:#1a6bfa;--orange:#d97706;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--white);color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh}
+  .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+    background-size:64px 64px;opacity:.6}
+  nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:20px 40px;border-bottom:1px solid var(--rule)}
+  .logo{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:22px;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--blue)}
+  .badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--mid);border:1px solid var(--rule2);
+    border-radius:999px;padding:4px 12px}
+  main{position:relative;z-index:10;max-width:1000px;margin:0 auto;padding:100px 40px}
+  h1{font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:clamp(48px,8vw,88px);
+    line-height:.9;letter-spacing:-1px;text-transform:uppercase;margin-bottom:20px}
+  h1 .g{color:var(--orange)}
+  .sub{font-size:17px;color:var(--mid);max-width:560px;line-height:1.7;margin-bottom:36px}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:60px}
+  .btn{padding:14px 28px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;
+    display:inline-flex;align-items:center;gap:8px;transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--ink);color:var(--white)}
+  .btn-secondary{background:transparent;color:var(--ink);border:1px solid var(--rule2)}
+  .stack{display:flex;gap:14px;flex-wrap:wrap}
+  .stackitem{background:var(--off);border:1px solid var(--rule);border-radius:10px;padding:16px 20px;flex:1;min-width:160px}
+  .stackitem .n{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:20px}
+  .stackitem .l{font-family:'DM Mono',monospace;font-size:10px;color:var(--mid);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<nav>
+  <a class="logo" href="index.html">Nex<span>Diag</span></a>
+  <div class="badge">Full-Stack Edition — Spring Boot Microservices</div>
+</nav>
+<main>
+  <h1>CAPL UDS<br>Test <span class="g">Generator</span></h1>
+  <p class="sub">Upload an SRD Excel sheet or a CANdela (.cdd) file, get a compile-ready CAPL test suite. Drop a CANoe log, get an interactive pass/fail report. Now backed by real Spring Boot microservices instead of running entirely in the browser.</p>
+  <div class="ctas">
+    <a class="btn btn-primary" href="generator.html">Launch Generator →</a>
+    <a class="btn btn-secondary" href="report.html">Report Tool</a>
+  </div>
+  <div class="stack">
+    <div class="stackitem"><div class="n">did-parser</div><div class="l">Excel + CDD :8081</div></div>
+    <div class="stackitem"><div class="n">capl-generator</div><div class="l">Test-case engine :8082</div></div>
+    <div class="stackitem"><div class="n">report</div><div class="l">Log parsing :8083</div></div>
+    <div class="stackitem"><div class="n">gateway</div><div class="l">Single entry point :8080</div></div>
+  </div>
+</main>
+</body>
+</html>
